@@ -47,3 +47,63 @@ INSERT INTO terminos (categoria_id, nombre, descripcion, importancia) VALUES
   ((SELECT id FROM categorias WHERE nombre = 'Fallas eléctricas'), 'Subtensión', 'Tensión inferior a la esperada para un circuito durante un intervalo determinado. Puede afectar el funcionamiento de los equipos.', 'precaucion'),
   ((SELECT id FROM categorias WHERE nombre = 'Fallas eléctricas'), 'Conexión defectuosa', 'Unión eléctrica que no cumple las condiciones requeridas de contacto o sujeción y puede provocar calentamiento o funcionamiento irregular.', 'advertencia')
 ON CONFLICT (categoria_id, nombre) DO NOTHING;
+
+INSERT INTO juegos (titulo, descripcion, dificultad) VALUES
+  ('Reconocé las herramientas', 'Elegí el nombre de instrumentos utilizados en mediciones eléctricas.', 'facil'),
+  ('Detectá el error', 'Analizá situaciones educativas y reconocé errores conceptuales.', 'media'),
+  ('Completá el circuito', 'Respondé preguntas básicas sobre circuitos y componentes.', 'facil')
+ON CONFLICT (titulo) DO NOTHING;
+
+INSERT OR IGNORE INTO preguntas (juego_id, pregunta, explicacion) VALUES
+  ((SELECT id FROM juegos WHERE titulo = 'Reconocé las herramientas'), '¿Qué instrumento permite medir tensión, corriente y resistencia?', 'El multímetro puede realizar esas mediciones según su modelo, rango y configuración.'),
+  ((SELECT id FROM juegos WHERE titulo = 'Detectá el error'), 'Una persona identifica que un circuito está desenergizado solo por la posición del interruptor. ¿Qué error hay?', 'La posición del interruptor no confirma por sí sola la ausencia de tensión; corresponde seguir verificaciones reglamentarias realizadas por personal competente.'),
+  ((SELECT id FROM juegos WHERE titulo = 'Completá el circuito'), 'En un circuito eléctrico básico, ¿qué mide el amperímetro?', 'El amperímetro está diseñado para medir corriente y debe utilizarse con la conexión, la escala y las condiciones adecuadas.'),
+  ((SELECT id FROM juegos WHERE titulo = 'Completá el circuito'), '¿Qué símbolo físico representa la oposición al paso de la corriente?', 'La resistencia representa la oposición al paso de la corriente eléctrica dentro de un circuito.');
+
+INSERT OR IGNORE INTO opciones (pregunta_id, texto, es_correcta)
+SELECT p.id, 'Multímetro', 1
+FROM preguntas p WHERE p.pregunta = '¿Qué instrumento permite medir tensión, corriente y resistencia?';
+
+INSERT OR IGNORE INTO opciones (pregunta_id, texto, es_correcta)
+SELECT p.id, 'Destornillador aislado', 0
+FROM preguntas p WHERE p.pregunta = '¿Qué instrumento permite medir tensión, corriente y resistencia?';
+
+INSERT OR IGNORE INTO opciones (pregunta_id, texto, es_correcta)
+SELECT p.id, 'Pelacables', 0
+FROM preguntas p WHERE p.pregunta = '¿Qué instrumento permite medir tensión, corriente y resistencia?';
+
+INSERT OR IGNORE INTO opciones (pregunta_id, texto, es_correcta)
+SELECT p.id, 'Confundir la posición del interruptor con la desenergización comprobada', 1
+FROM preguntas p WHERE p.pregunta = 'Una persona identifica que un circuito está desenergizado solo por la posición del interruptor. ¿Qué error hay?';
+
+INSERT OR IGNORE INTO opciones (pregunta_id, texto, es_correcta)
+SELECT p.id, 'Usar un circuito didáctico de baja tensión', 0
+FROM preguntas p WHERE p.pregunta = 'Una persona identifica que un circuito está desenergizado solo por la posición del interruptor. ¿Qué error hay?';
+
+INSERT OR IGNORE INTO opciones (pregunta_id, texto, es_correcta)
+SELECT p.id, 'Reconocer visualmente un conductor de protección', 0
+FROM preguntas p WHERE p.pregunta = 'Una persona identifica que un circuito está desenergizado solo por la posición del interruptor. ¿Qué error hay?';
+
+INSERT OR IGNORE INTO opciones (pregunta_id, texto, es_correcta)
+SELECT p.id, 'Tensión', 0
+FROM preguntas p WHERE p.pregunta = 'En un circuito eléctrico básico, ¿qué mide el amperímetro?';
+
+INSERT OR IGNORE INTO opciones (pregunta_id, texto, es_correcta)
+SELECT p.id, 'Corriente', 1
+FROM preguntas p WHERE p.pregunta = 'En un circuito eléctrico básico, ¿qué mide el amperímetro?';
+
+INSERT OR IGNORE INTO opciones (pregunta_id, texto, es_correcta)
+SELECT p.id, 'Resistencia', 0
+FROM preguntas p WHERE p.pregunta = 'En un circuito eléctrico básico, ¿qué mide el amperímetro?';
+
+INSERT OR IGNORE INTO opciones (pregunta_id, texto, es_correcta)
+SELECT p.id, 'Condensador', 0
+FROM preguntas p WHERE p.pregunta = '¿Qué símbolo físico representa la oposición al paso de la corriente?';
+
+INSERT OR IGNORE INTO opciones (pregunta_id, texto, es_correcta)
+SELECT p.id, 'Resistencia', 1
+FROM preguntas p WHERE p.pregunta = '¿Qué símbolo físico representa la oposición al paso de la corriente?';
+
+INSERT OR IGNORE INTO opciones (pregunta_id, texto, es_correcta)
+SELECT p.id, 'Interruptor', 0
+FROM preguntas p WHERE p.pregunta = '¿Qué símbolo físico representa la oposición al paso de la corriente?';

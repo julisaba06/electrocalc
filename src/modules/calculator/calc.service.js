@@ -1,60 +1,82 @@
+import {
+  createValidationError,
+  validateBody,
+  validateExactlyTwo,
+  validateNumber
+} from "./calc.validators.js";
 
 // LEY DE OHM
 
-export function calculateOhm({ voltage, current, resistance }) {
-  const values = { voltage, current, resistance };
+export function calculateOhm(body) {
+  validateBody(body);
 
-  const provided = Object.entries(values)
-    .filter(([, value]) => value !== undefined && value !== null);
+  let { voltage, current, resistance } = body;
+  validateExactlyTwo(body, ["voltage", "current", "resistance"]);
 
-  if (provided.length !== 2) {
-    throw new Error("Debes proporcionar exactamente dos valores.");
+  if (voltage !== undefined && voltage !== null) {
+    voltage = validateNumber(voltage, "voltage", { nonNegative: true });
   }
 
-  for (const [key, value] of provided) {
-    if (typeof value !== "number" || !Number.isFinite(value)) {
-      throw new Error(`${key} debe ser un número válido.`);
-    }
-
-    if (key === "resistance" ? value <= 0 : value < 0) {
-      throw new Error(`${key} tiene un valor inválido.`);
-    }
+  if (current !== undefined && current !== null) {
+    current = validateNumber(current, "current", { nonNegative: true });
   }
 
-  if (voltage === undefined) {
+  if (resistance !== undefined && resistance !== null) {
+    resistance = validateNumber(resistance, "resistance", { positive: true });
+  }
+
+  if (voltage === undefined || voltage === null) {
     voltage = current * resistance;
-  } else if (current === undefined) {
+  } else if (current === undefined || current === null) {
+    if (resistance === 0) {
+      throw createValidationError("La resistencia debe ser mayor que cero.");
+    }
     current = voltage / resistance;
-  } else {
+  } else if (resistance === undefined || resistance === null) {
+    if (current === 0) {
+      throw createValidationError("La corriente debe ser mayor que cero.");
+    }
     resistance = voltage / current;
   }
 
-  return {
-    voltage,
-    current,
-    resistance
-  };
+  return { voltage, current, resistance };
 }
 
 // POTENCIA ELÉCTRICA
 
-export function calculatePower({ voltage, current }) {
-  if (
-    typeof voltage !== "number" ||
-    typeof current !== "number" ||
-    !Number.isFinite(voltage) ||
-    !Number.isFinite(current) ||
-    voltage < 0 ||
-    current < 0
-  ) {
-    throw new Error("Voltaje y corriente deben ser números válidos.");
+export function calculatePower(body) {
+  validateBody(body);
+
+  let { voltage, current, power } = body;
+  validateExactlyTwo(body, ["voltage", "current", "power"]);
+
+  if (voltage !== undefined && voltage !== null) {
+    voltage = validateNumber(voltage, "voltage", { nonNegative: true });
   }
 
-  return {
-    voltage,
-    current,
-    power: voltage * current
-  };
+  if (current !== undefined && current !== null) {
+    current = validateNumber(current, "current", { nonNegative: true });
+  }
+
+  if (power !== undefined && power !== null) {
+    power = validateNumber(power, "power", { nonNegative: true });
+  }
+
+  if (power === undefined || power === null) {
+    power = voltage * current;
+  } else if (voltage === undefined || voltage === null) {
+    if (current === 0) {
+      throw createValidationError("La corriente debe ser mayor que cero.");
+    }
+    voltage = power / current;
+  } else if (current === undefined || current === null) {
+    if (voltage === 0) {
+      throw createValidationError("La tensión debe ser mayor que cero.");
+    }
+    current = power / voltage;
+  }
+
+  return { power, voltage, current };
 }
 
 // CONVERSIONES
@@ -76,16 +98,16 @@ const units = {
   MW: { quantity: "power", factor: 1000000 }
 };
 
-export function convertUnit({ unit, value }) {
+export function convertUnit(body) {
+  validateBody(body);
+  const { unit, value } = body;
   const sourceUnit = units[unit];
 
   if (!sourceUnit) {
-    throw new Error("La unidad indicada no está soportada.");
+    throw createValidationError("La unidad indicada no está soportada.");
   }
 
-  if (typeof value !== "number" || !Number.isFinite(value)) {
-    throw new Error("El valor debe ser un número válido.");
-  }
+  validateNumber(value, "value");
 
   const baseValue = value * sourceUnit.factor;
   const conversions = Object.entries(units)

@@ -75,3 +75,7 @@ CREATE INDEX IF NOT EXISTS idx_preguntas_juego_id ON preguntas(juego_id);
 CREATE INDEX IF NOT EXISTS idx_opciones_pregunta_id ON opciones(pregunta_id);
 CREATE INDEX IF NOT EXISTS idx_partidas_juego_id ON partidas(juego_id);
 CREATE INDEX IF NOT EXISTS idx_respuestas_partida_id ON respuestas(partida_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_preguntas_juego_texto
+ON preguntas(juego_id, pregunta);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_opciones_pregunta_texto
+ON opciones(pregunta_id, texto);

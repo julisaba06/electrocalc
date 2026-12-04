@@ -8,7 +8,7 @@ import {
 const router = Router();
 
 router.post("/ohm", ohmController);
-router.post("/power", powerController);
+router.post("/potencia", powerController);
 router.post("/conversion", conversionController);
 
 export default router;

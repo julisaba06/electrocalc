@@ -67,31 +67,26 @@ function validateTerm(body) {
   };
 }
 
-function respond(res, statusCode, message, operation) {
+function sendSuccess(res, statusCode, mensaje, data) {
+  const response = { success: true, mensaje };
+
+  if (data !== undefined) {
+    response.data = data;
+  }
+
+  res.status(statusCode).json(response);
+}
+
+export function getCategoriesController(req, res, next) {
   try {
-    const data = operation();
-    const response = { success: true, mensaje: message };
-
-    if (data !== undefined) {
-      response.data = data;
-    }
-
-    res.status(statusCode).json(response);
+    sendSuccess(res, 200, "Categorías encontradas.", listCategories());
   } catch (error) {
-    const errorStatus = error.statusCode || 500;
-    res.status(errorStatus).json({
-      success: false,
-      mensaje: errorStatus === 500 ? "Error interno del servidor." : error.message
-    });
+    next(error);
   }
 }
 
-export function getCategoriesController(req, res) {
-  respond(res, 200, "Categorías encontradas.", listCategories);
-}
-
-export function getTermsController(req, res) {
-  respond(res, 200, "Términos encontrados.", () => {
+export function getTermsController(req, res, next) {
+  try {
     let categoryId;
     let search;
 
@@ -106,35 +101,51 @@ export function getTermsController(req, res) {
       search = req.query.buscar.trim();
     }
 
-    return listTerms({ categoryId, search });
-  });
+    sendSuccess(res, 200, "Términos encontrados.", listTerms({ categoryId, search }));
+  } catch (error) {
+    next(error);
+  }
 }
 
-export function getTermController(req, res) {
-  respond(res, 200, "Término encontrado.", () => {
+export function getTermController(req, res, next) {
+  try {
     const term = findTermById(parseId(req.params.id, "id"));
+
     if (!term) {
       throw createError(404, "El término solicitado no existe.");
     }
-    return term;
-  });
+
+    sendSuccess(res, 200, "Término encontrado.", term);
+  } catch (error) {
+    next(error);
+  }
 }
 
-export function createTermController(req, res) {
-  respond(res, 201, "Término creado.", () => createTerm(validateTerm(req.body)));
+export function createTermController(req, res, next) {
+  try {
+    const term = createTerm(validateTerm(req.body));
+    sendSuccess(res, 201, "Término creado.", term);
+  } catch (error) {
+    next(error);
+  }
 }
 
-export function updateTermController(req, res) {
-  respond(res, 200, "Término actualizado.", () => {
+export function updateTermController(req, res, next) {
+  try {
     const id = parseId(req.params.id, "id");
-    return updateTerm(id, validateTerm(req.body));
-  });
+    const term = updateTerm(id, validateTerm(req.body));
+    sendSuccess(res, 200, "Término actualizado.", term);
+  } catch (error) {
+    next(error);
+  }
 }
 
-export function deleteTermController(req, res) {
-  respond(res, 200, "Término eliminado.", () => {
+export function deleteTermController(req, res, next) {
+  try {
     const id = parseId(req.params.id, "id");
     deleteTerm(id);
-    return { id };
-  });
+    sendSuccess(res, 200, "Término eliminado.", { id });
+  } catch (error) {
+    next(error);
+  }
 }

@@ -1,4 +1,3 @@
-
 import {
   calculateOhm,
   calculatePower,
@@ -11,6 +10,7 @@ export function ohmController(req, res, next) {
 
     res.status(200).json({
       success: true,
+      mensaje: "Ley de Ohm calculada correctamente.",
       data: result
     });
   } catch (error) {
@@ -24,6 +24,7 @@ export function powerController(req, res, next) {
 
     res.status(200).json({
       success: true,
+      mensaje: "Potencia calculada correctamente.",
       data: result
     });
   } catch (error) {
@@ -37,6 +38,7 @@ export function conversionController(req, res, next) {
 
     res.status(200).json({
       success: true,
+      mensaje: "Conversión realizada correctamente.",
       data: result
     });
   } catch (error) {
